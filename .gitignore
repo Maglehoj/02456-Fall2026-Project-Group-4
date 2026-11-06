@@ -2,13 +2,3 @@
 notes.md
 CLAUDE.md
 .DS_Store
-
-# From starter code
-.venv
-.hf_cache/
-__pycache__/
-*.pyc
-data/
-runs/
-outputs/*
-!outputs/.gitkeep

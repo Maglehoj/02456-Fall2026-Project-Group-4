@@ -1,4 +1,11 @@
-# Local notes (not shared)
+# local notes, not shared
 notes.md
 CLAUDE.md
 .DS_Store
+
+# python
+__pycache__/
+*.pyc
+
+# jupyter
+.ipynb_checkpoints/

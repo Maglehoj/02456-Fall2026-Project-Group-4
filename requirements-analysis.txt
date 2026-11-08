@@ -1,0 +1,6 @@
+# extra packages for notebooks and analysis scripts
+# kept out of z_starter_code/requirements.txt so upstream merges stay clean
+#   pip install -r requirements-analysis.txt
+matplotlib>=3.9
+seaborn>=0.13
+jupyterlab>=4.2

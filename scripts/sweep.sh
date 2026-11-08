@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # run the same model many times with different settings, using hydra's multirun
+# training seed comes from conf/config.yaml (42); override with seed=42,1,2 to repeat runs
 set -euo pipefail
 
 usage() {
@@ -34,7 +35,7 @@ echo "Sweeping $model on $task -> $sweep_dir"
 
 # single quotes on subdir so bash leaves it alone and hydra fills it in
 "$python" finetune.py -m \
-    task="$task" model="$model" seed=42 device="${DEVICE:-cpu}" \
+    task="$task" model="$model" device="${DEVICE:-cpu}" \
     hydra.sweep.dir="$sweep_dir" hydra.sweep.subdir='${hydra.job.num}' \
     "$@"
 

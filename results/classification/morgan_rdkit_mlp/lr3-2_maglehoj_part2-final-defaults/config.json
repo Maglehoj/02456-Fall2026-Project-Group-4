@@ -5,7 +5,7 @@
   "device": "cpu",
   "readout": {
     "type": "mlp",
-    "hidden_dim": 64,
+    "hidden_dim": 512,
     "num_layers": 3,
     "dropout": 0.1
   },
@@ -35,7 +35,7 @@
     "CYP2D6_is_TDI",
     "CYP3A4_is_TDI"
   ],
-  "output_dir": "/Users/magle/Desktop/02456 - Deep/Project/02456-Fall2026-Project-Group-4/z_starter_code/runs/sweeps/classification/morgan_rdkit_mlp/arch/1",
+  "output_dir": "/Users/magle/Desktop/02456 - Deep/Project/02456-Fall2026-Project-Group-4/z_starter_code/runs/sweeps/classification/morgan_rdkit_mlp/lr3/2",
   "versions": {
     "torch": "2.6.0",
     "atom-jepa": "0.3.0",

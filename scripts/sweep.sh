@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# hydra multirun sweep over one model
-#   ./scripts/sweep.sh bs-lr regression morgan_mlp train.batch_size=32,64 model.readout_lr=1e-3,1e-4
-# comma lists multiply out
+# run the same model many times with different settings, using hydra's multirun
 set -euo pipefail
 
 usage() {
     echo "Usage: sweep.sh <sweep-name> <task> <model> <override=a,b> [more overrides...]" >&2
+    echo "  e.g.   sweep.sh bs regression morgan_mlp train.batch_size=32,64 model.readout_lr=1e-3,1e-4" >&2
+    echo "         comma lists multiply out, so 2 x 2 is 4 runs" >&2
     echo "  task:  regression | classification" >&2
     echo "  model: atom_jepa | morgan_mlp | rdkit_mlp | morgan_rdkit_mlp | morgan_rdkit_lgbm" >&2
     exit 1
@@ -25,13 +25,14 @@ for split in train val test; do
         echo "Missing data/$task/$split.csv - run prepare_data.py first" >&2; exit 1; }
 done
 
+# use the project venv, so this works even if you forgot to activate it
 python="python"
-[ -x .venv/bin/python ] && python=".venv/bin/python"   # works unactivated
+[ -x .venv/bin/python ] && python=".venv/bin/python"
 
 sweep_dir="runs/sweeps/$task/$model/$name"
 echo "Sweeping $model on $task -> $sweep_dir"
 
-# subdir single-quoted: hydra interpolation, not bash
+# single quotes on subdir so bash leaves it alone and hydra fills it in
 "$python" finetune.py -m \
     task="$task" model="$model" seed=42 device="${DEVICE:-cpu}" \
     hydra.sweep.dir="$sweep_dir" hydra.sweep.subdir='${hydra.job.num}' \

@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# copy a run's small files into results/ so the group can see
-#   ./scripts/save_run.sh z_starter_code/runs/regression/morgan_mlp/2026-11-08_14-22-01 "lr1e-3 bs64"
-# no checkpoints, no predictions: results/ is committed.
+# copy a run's metrics and config into results/ so the group can see them, no checkpoints
 set -euo pipefail
 
 run="${1:?Usage: save_run.sh <run directory> [label]}"
@@ -16,7 +14,7 @@ abs="$(cd "$run" && pwd)"
 python="python3"
 [ -x "$repo/z_starter_code/.venv/bin/python" ] && python="$repo/z_starter_code/.venv/bin/python"
 
-# from config.json, not the path: sweeps nest one level deeper
+# read task and model from config.json, since sweep runs sit a folder deeper than normal ones
 info="$("$python" -c '
 import json, sys
 try:
@@ -31,7 +29,7 @@ read -r task model <<<"$info" || true
 
 slug() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]' | tr -cs '[:alnum:]' '-' | sed 's/^-//;s/-$//'; }
 
-# sweep jobs are bare numbers, so prefix the sweep name
+# a sweep run is just numbered 0, 1, 2..., so put the sweep name in front of it
 timestamp="$(basename "$abs")"
 case "$timestamp" in
     *[!0-9]*) ;;
@@ -45,7 +43,7 @@ name="$timestamp${who:+_$who}"
 dest="$repo/results/$task/$model/$name"
 mkdir -p "$dest"
 
-# history.jsonl torch only, best_iterations.json lightgbm only
+# history.jsonl only exists for the torch models, best_iterations.json only for lightgbm
 copied=0
 for f in config.json validation_metrics.json test_metrics.json baseline_metrics.json \
          history.jsonl best_iterations.json; do

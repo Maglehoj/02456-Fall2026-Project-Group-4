@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""collect finetune runs into one comparison table.
+"""put all our finetune runs into one table so we can compare them.
 
     python scripts/collect.py z_starter_code/runs
     python scripts/collect.py results --csv part2.csv
 
-validation scores only unless --test. only the knobs that differ are shown.
+shows validation scores only, unless you pass --test. only the settings that
+differ between runs are shown, so the table stays readable.
 """
 import argparse
 import json
@@ -12,7 +13,7 @@ from pathlib import Path
 
 import pandas as pd
 
-# provenance, not hyperparameters
+# these just record how the run was made, they are not settings worth comparing
 SKIP = {'versions', 'preparation', 'split_sha256', 'output_dir', 'targets', 'data', 'device'}
 
 PRIMARY = {'regression': 'macro_ST-RAE', 'classification': 'macro_MCC'}
@@ -20,7 +21,7 @@ ASCENDING = {'regression': True, 'classification': False}
 
 
 def flatten(config, prefix=''):
-    """nested config -> {'train.batch_size': 64, ...}"""
+    """flatten the nested config, so train: {batch_size: 64} becomes train.batch_size"""
     flat = {}
     for key, value in config.items():
         if not prefix and key in SKIP:
@@ -34,7 +35,7 @@ def flatten(config, prefix=''):
 
 
 def load_run(folder):
-    """run directory -> flat record, or none if unfinished"""
+    """read one run folder. returns none if the run never finished."""
     try:
         config = json.loads((folder / 'config.json').read_text())
     except (OSError, ValueError):
@@ -50,7 +51,7 @@ def load_run(folder):
             continue
         scores = json.loads(path.read_text())
         record[f'{split}_{PRIMARY[task]}'] = scores.get(PRIMARY[task])
-        for target, values in scores.items():  # per-endpoint
+        for target, values in scores.items():  # also keep the score per enzyme
             if isinstance(values, dict):
                 metric = PRIMARY[task].replace('macro_', '')
                 record[f'{split}_{target}'] = values.get(metric)
@@ -60,7 +61,7 @@ def load_run(folder):
 
 
 def find_runs(root):
-    """all finished runs under root, paths resolved"""
+    """find every finished run below root"""
     records, skipped = [], 0
     for config_path in sorted(root.resolve().rglob('config.json')):
         record = load_run(config_path.parent)
@@ -97,13 +98,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('root', type=Path, nargs='?', default=Path('z_starter_code/runs'),
-                        help='directory to search (default: z_starter_code/runs)')
+                        help='folder to search for runs (default: z_starter_code/runs)')
     parser.add_argument('--test', action='store_true',
-                        help='also show test scores. finetune.py evaluates test every run, so '
-                             'they are always there; use this only for the part 5 table, never '
-                             'to choose a configuration')
-    parser.add_argument('--full', action='store_true', help='per-endpoint scores too')
-    parser.add_argument('--csv', type=Path, help='also write the table here')
+                        help='also show test scores. finetune.py scores the test split on '
+                             'every run, so the numbers are always there. only use this for '
+                             'the final part 5 table, never to pick a configuration')
+    parser.add_argument('--full', action='store_true', help='show the score for each enzyme too')
+    parser.add_argument('--csv', type=Path, help='also save the table to this file')
     args = parser.parse_args()
 
     if not args.root.exists():
@@ -122,8 +123,8 @@ def main():
         primary = f'validation_{PRIMARY[task]}'
         group = group.sort_values(primary, ascending=ASCENDING[task], na_position='last')
         group = group.drop(columns='task', errors='ignore')
-        group = group.dropna(axis=1, how='all')  # other task's metrics
-        # knobs must vary and be set on every run, else mixed families give a wall of nan
+        group = group.dropna(axis=1, how='all')  # empty columns from the other task
+        # keep settings that differ and that every run has, else mlp vs lightgbm is all blanks
         keep = [c in ('run', 'model.name') or c.startswith(('validation_', 'test_'))
                 or (group[c].notna().all() and group[c].astype(str).nunique() > 1)
                 for c in group.columns]

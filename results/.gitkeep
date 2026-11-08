@@ -1,0 +1,3 @@
+Run results live here, one directory per saved run:
+results/<task>/<model>/<timestamp>_<who>_<label>/
+Use ../scripts/save_run.sh to write them; don't copy by hand.

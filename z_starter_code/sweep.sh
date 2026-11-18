@@ -5,7 +5,7 @@
 #BSUB -R "span[hosts=1]"
 #BSUB -R "rusage[mem=4GB]"
 #BSUB -gpu "num=1:mode=exclusive_process"
-#BSUB -W 04:00
+#BSUB -W 06:00
 #BSUB -o outputs/sweep_%J.out
 #BSUB -e outputs/sweep_%J.err
 set -euo pipefail

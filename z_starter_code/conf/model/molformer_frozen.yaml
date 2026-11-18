@@ -1,5 +1,5 @@
 # @package _global_
-# Frozen MoLFormer-XL embeddings (mean pooled, 768) -> MLP.
+# frozen molformer-xl embeddings, mean pooled to 768, into an mlp
 defaults:
   - override /readout: mlp
 

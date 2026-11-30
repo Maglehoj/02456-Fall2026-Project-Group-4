@@ -29,7 +29,22 @@ class MLPReadout(nn.Module):
         return self.mlp(x)
 
 
-READOUTS = {'linear': LinearReadout, 'mlp': MLPReadout}
+class SkipMLPReadout(nn.Module):
+    """MLPReadout plus a linear skip connection: out = Linear(x) + MLP(x).
+
+    The MLP branch is identical to MLPReadout (same hidden_dim, num_layers, dropout), so the
+    only difference from readout=mlp is the added linear path from the embedding to the output."""
+
+    def __init__(self, in_dim, n_targets, hidden_dim=512, num_layers=3, dropout=0.1):
+        super().__init__()
+        self.linear = nn.Linear(in_dim, n_targets)
+        self.mlp = MLPReadout(in_dim, n_targets, hidden_dim, num_layers, dropout)
+
+    def forward(self, x):
+        return self.linear(x) + self.mlp(x)
+
+
+READOUTS = {'linear': LinearReadout, 'mlp': MLPReadout, 'skip_mlp': SkipMLPReadout}
 
 
 def build_readout(cfg, in_dim, n_targets):

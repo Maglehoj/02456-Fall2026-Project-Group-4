@@ -1,0 +1,5 @@
+# MLP plus a linear skip connection from the embedding to the output.
+type: skip_mlp
+hidden_dim: 512
+num_layers: 3     # Linear layers in the MLP branch, including its output layer
+dropout: 0.1

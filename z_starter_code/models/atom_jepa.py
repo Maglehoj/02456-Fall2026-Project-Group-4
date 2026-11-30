@@ -28,9 +28,10 @@ class AtomJEPAModel(nn.Module):
         self.cfg, self.folder = cfg, data_dir / 'conformers'
         self.encoder = AtomJEPA.from_pretrained(cfg.checkpoint, device=device,
                                                 precision=cfg.precision, cuequivariance=False)
-        self.encoder.set_grad_checkpointing(not cfg.freeze_encoder)
-        self.encoder.requires_grad_(not cfg.freeze_encoder)
-        self.readout = build_readout(readout, self.encoder.embedding_dim, n_targets).to(self.encoder.device)
+        self.encoder_frozen = bool(cfg.freeze_encoder)
+        self.encoder.set_grad_checkpointing(not self.encoder_frozen)
+        self.encoder.requires_grad_(not self.encoder_frozen)
+        self.readout = build_readout(readout, self.encoder.embedding_dim, n_targets).to(self.encoder.device)   
 
     @property
     def device(self):
@@ -38,9 +39,17 @@ class AtomJEPAModel(nn.Module):
 
     def train(self, mode=True):
         super().train(mode)
-        if self.cfg.freeze_encoder:
+        if self.encoder_frozen:
             self.encoder.eval()
         return self
+
+    def set_encoder_frozen(self, frozen):
+        self.encoder_frozen = frozen
+        self.encoder.requires_grad_(not frozen)
+        self.encoder.set_grad_checkpointing(not frozen)
+        
+        if frozen:
+            self.encoder.eval()
 
     def fit_preprocessing(self, train):
         pass
@@ -51,9 +60,15 @@ class AtomJEPAModel(nn.Module):
 
     def param_groups(self):
         groups = [{'params': list(self.readout.parameters()), 'lr': self.cfg.readout_lr}]
-        if not self.cfg.freeze_encoder:
-            groups.append({'params': list(self.encoder.parameters()), 'lr': self.cfg.encoder_lr})
+        if not self.encoder_frozen:
+            groups.append(self.encoder_param_group())
         return groups
+    
+    def encoder_param_group(self):
+        return {
+            'params': list(self.encoder.parameters()),
+            'lr': self.cfg.encoder_lr
+        }
 
     def forward(self, batch):
         return self.readout(self.encoder(batch))  # Differentiable forward; do NOT use encoder.embed().

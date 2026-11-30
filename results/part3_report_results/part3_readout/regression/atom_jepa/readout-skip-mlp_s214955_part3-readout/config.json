@@ -1,11 +1,14 @@
 {
-  "task": "classification",
+  "task": "regression",
   "data": "data",
   "seed": 42,
   "device": "cuda",
   "eval_test": false,
   "readout": {
-    "type": "linear"
+    "type": "skip_mlp",
+    "hidden_dim": 512,
+    "num_layers": 3,
+    "dropout": 0.1
   },
   "model": {
     "name": "atom_jepa",
@@ -13,6 +16,7 @@
     "checkpoint": "molecules",
     "precision": "fp32",
     "freeze_encoder": false,
+    "unfreeze_epoch": 0,
     "encoder_lr": 1e-05,
     "readout_lr": 0.001
   },
@@ -23,14 +27,16 @@
     "grad_clip": 1.0
   },
   "targets": [
-    "CYP2D6_is_TDI",
-    "CYP3A4_is_TDI"
+    "CYP1A2_pIC50_direct_inhibition",
+    "CYP2C9_pIC50_direct_inhibition",
+    "CYP2D6_pIC50_direct_inhibition",
+    "CYP3A4_pIC50_direct_inhibition"
   ],
-  "output_dir": "/dtu/blackhole/05/168613/02456-Fall2026-Project-Group-4/z_starter_code/runs/part3_readout/classification_linear",
+  "output_dir": "/dtu/blackhole/05/168613/02456-Fall2026-Project-Group-4/z_starter_code/runs/part3_readout/regression_skip_mlp",
   "versions": {
     "torch": "2.6.0+cu124",
     "atom-jepa": "0.3.0",
-    "rdkit": "2026.9.2",
+    "rdkit": "2026.9.3",
     "numpy": "2.5.5",
     "pandas": "2.3.3",
     "scikit-learn": "1.9.1",
@@ -67,8 +73,8 @@
     "failed_conformers": 2
   },
   "split_sha256": {
-    "train": "ea62d4ba1837c48fd71afb0098ded5f310bb6ea2d184cd682efecd3c08b3a2ca",
-    "val": "a43de0e95ca71826967294c56486429f80de75906703ae5ab4b6922c97f05c6e",
-    "test": "aeacb3cbdbefe2a920fa7420b7ff3628581db64fe0ed50293d926bba031f148d"
+    "train": "c9c72ba7ffef582ed884f9de12d8d36e1cfe007f3247782cdd330d7ec0f01779",
+    "val": "f2bfab24a433c80ae727d3650e2de392b62621071469d7b9d8008debefa2cebc",
+    "test": "5d0d4257ac7af49b345d1f5cc87f43f40081bf71c73bdf33cda41d76b4c69a08"
   }
 }

@@ -128,7 +128,7 @@ A plain `git pull upstream main` puts their files in the repo root instead. lazy
 |---|---|---|
 | 1, setup and data | Maglehoj | everyone still installs on their own machine |
 | 2, baseline | Maglehoj | pick one of four; laptop is enough |
-| 3, Atom-JEPA | _unclaimed_ | needs **two distinct directions**, two owners, one each |
+| 3, Atom-JEPA | Andreas(Thoradur) Oscar(oscarsvenstrup) | Andreas did readout architechture Oscar did Freezing strategies |
 | 4, second foundation model | _unclaimed_ | check checkpoint, deps and compute cost *before* committing |
 | 5, final comparison table | _unclaimed_ | owns `results/` |
 | 6, ensemble (optional) | none | only if time |

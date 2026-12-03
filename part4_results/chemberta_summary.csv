@@ -1,0 +1,13 @@
+Task,Configuration,Seed,Validation_Metric,Test_Metric,Metric_Name
+Regression,Fine-tuned,1,0.7471975,0.8065787,MA-ST-RAE
+Regression,Fine-tuned,2,0.7515415,0.7956915,MA-ST-RAE
+Regression,Fine-tuned,3,0.7479532,0.7971644,MA-ST-RAE
+Regression,Frozen,1,0.7598200,0.8089012,MA-ST-RAE
+Regression,Frozen,2,0.7715950,0.8055602,MA-ST-RAE
+Regression,Frozen,3,0.7671240,0.8287441,MA-ST-RAE
+Classification,Fine-tuned,1,0.2241688,0.1359568,MCC
+Classification,Fine-tuned,2,0.2483719,0.1399518,MCC
+Classification,Fine-tuned,3,0.2866447,0.0714648,MCC
+Classification,Frozen,1,0.2895007,0.1361076,MCC
+Classification,Frozen,2,0.2809295,0.0889367,MCC
+Classification,Frozen,3,0.2823625,0.1092370,MCC

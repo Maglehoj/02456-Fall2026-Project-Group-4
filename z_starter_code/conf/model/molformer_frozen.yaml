@@ -1,0 +1,21 @@
+# @package _global_
+# frozen molformer-xl embeddings, mean pooled to 768, into an mlp
+defaults:
+  - override /readout: mlp
+
+model:
+  name: molformer_frozen
+  type: features
+  featurizers: [molformer]
+  molformer:
+    checkpoint: 'ibm/MoLFormer-XL-both-10pct'
+    revision: '361063d0ad524ef77cf39b08469f6be770dc550f'
+  scaling: none
+  readout_lr: 1.0e-3
+  feature_workers: 1
+
+train:
+  epochs: 100
+  batch_size: 64
+  weight_decay: 1.0e-2
+  grad_clip: 10.0

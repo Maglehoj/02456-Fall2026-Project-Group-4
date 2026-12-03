@@ -1,0 +1,22 @@
+task: regression
+data: data
+seed: 1
+device: cuda
+evaluate_test: false
+readout:
+  type: mlp
+  hidden_dim: 512
+  num_layers: 3
+  dropout: 0.1
+model:
+  name: chemberta_frozen
+  type: chemberta
+  checkpoint: DeepChem/ChemBERTa-77M-MTR
+  freeze_encoder: true
+  encoder_lr: 1.0e-05
+  readout_lr: 0.001
+train:
+  epochs: 100
+  batch_size: 64
+  weight_decay: 0.01
+  grad_clip: 10.0

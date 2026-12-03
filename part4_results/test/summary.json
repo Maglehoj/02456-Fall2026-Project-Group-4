@@ -1,0 +1,46 @@
+{
+  "chemberta_finetuned_regression": {
+    "task": "regression",
+    "metric": "macro_ST-RAE",
+    "seed_values": [
+      0.806578749189966,
+      0.7956914578401205,
+      0.7971643523961025
+    ],
+    "mean": 0.7998115198087298,
+    "std": 0.005906682632151594
+  },
+  "chemberta_frozen_regression": {
+    "task": "regression",
+    "metric": "macro_ST-RAE",
+    "seed_values": [
+      0.8089011832295576,
+      0.8055602416636597,
+      0.8287440705039699
+    ],
+    "mean": 0.8144018317990623,
+    "std": 0.012532570803234921
+  },
+  "chemberta_finetuned_classification": {
+    "task": "classification",
+    "metric": "macro_MCC",
+    "seed_values": [
+      0.13595679127617152,
+      0.13995177853925642,
+      0.07146477941627426
+    ],
+    "mean": 0.1157911164105674,
+    "std": 0.03843966823877104
+  },
+  "chemberta_frozen_classification": {
+    "task": "classification",
+    "metric": "macro_MCC",
+    "seed_values": [
+      0.13610764633390587,
+      0.08893668887296102,
+      0.10923697982594999
+    ],
+    "mean": 0.11142710501093896,
+    "std": 0.023661620679700058
+  }
+}

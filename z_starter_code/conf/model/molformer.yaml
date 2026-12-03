@@ -1,0 +1,19 @@
+# @package _global_
+# pretrained molformer encoder + readout head
+defaults:
+  - override /readout: mlp
+
+model:
+  name: molformer
+  type: molformer
+  checkpoint: 'ibm/MoLFormer-XL-both-10pct'
+  revision: '361063d0ad524ef77cf39b08469f6be770dc550f'
+  freeze_encoder: false
+  encoder_lr: 1.0e-5
+  readout_lr: 1.0e-3
+
+train:
+  epochs: 20
+  batch_size: 32
+  weight_decay: 1.0e-4
+  grad_clip: 1.0

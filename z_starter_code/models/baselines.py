@@ -1,6 +1,6 @@
-"""Baselines: Morgan fingerprints and/or RDKit descriptors fed to a readout head from
-models/readouts.py. With the MLP readout these follow the feature-vector MLP baselines
-in the Atom-JEPA repository (conf/model/*_mlp.yaml)."""
+"""Baselines: Morgan fingerprints, RDKit descriptors and/or frozen MoLFormer embeddings fed to
+a readout head from models/readouts.py. With the MLP readout the first two follow the
+feature-vector MLP baselines in the Atom-JEPA repository (conf/model/*_mlp.yaml)."""
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 import hashlib
@@ -19,6 +19,8 @@ from sklearn.preprocessing import QuantileTransformer
 from models.readouts import build_readout
 
 _RDKIT_2D = None
+_MOLFORMER = None
+_MOLFORMER_TOKENIZER = None
 
 
 def morgan(smiles, radius=2, n_bits=1024, use_counts=True):
@@ -43,7 +45,29 @@ def rdkit(smiles):
     return np.nan_to_num(x, nan=0., posinf=1., neginf=0.)
 
 
-FEATURIZERS = {'morgan': morgan, 'rdkit': rdkit}
+def molformer(smiles, checkpoint, revision):
+    """Mean-pooled last hidden state of a frozen MoLFormer, on CPU. Canonicalized first:
+    the raw SMILES column carries CXSMILES annotations the tokenizer has no tokens for."""
+    global _MOLFORMER, _MOLFORMER_TOKENIZER
+    mol = Chem.MolFromSmiles(smiles)
+    if mol is None:
+        raise ValueError(f'Invalid SMILES: {smiles}')
+    if _MOLFORMER is None:
+        from transformers import AutoModel, AutoTokenizer
+        _MOLFORMER_TOKENIZER = AutoTokenizer.from_pretrained(
+            checkpoint, revision=revision, trust_remote_code=True)
+        _MOLFORMER = AutoModel.from_pretrained(
+            checkpoint, revision=revision, trust_remote_code=True, deterministic_eval=True)
+        _MOLFORMER.eval()
+    inputs = _MOLFORMER_TOKENIZER(Chem.MolToSmiles(mol), return_tensors='pt')
+    if (inputs['input_ids'] == _MOLFORMER_TOKENIZER.unk_token_id).any():
+        raise ValueError(f'Invalid SMILES: {smiles}')
+    with torch.no_grad():
+        x = _MOLFORMER(**inputs).last_hidden_state.mean(dim=1)
+    return x[0].numpy().astype(np.float32)
+
+
+FEATURIZERS = {'morgan': morgan, 'rdkit': rdkit, 'molformer': molformer}
 
 
 def load_features(frame, name, kwargs, folder, workers):

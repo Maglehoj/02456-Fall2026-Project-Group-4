@@ -402,43 +402,24 @@ def main(cfg):
 
     vp = val[['SMILES', 'Molecule_Name']].copy()
     vp[targets] = validation_predictions
-
-    vp.to_csv(
-        out / 'validation_predictions.csv',
-        index=False
-    )
-
-    # Test evaluation is opt-in. Hyperparameter sweeps should leave this false.
-    if cfg.evaluate_test:
-        test = pd.read_csv(data / task / 'test.csv')
-
-        if not len(test):
-            raise ValueError('Empty test set')
-
-        if set(frame.canonical_smiles) & set(test.canonical_smiles):
-            raise ValueError('Exact molecule leakage into the test split')
-
-        predictions = predict_frame(test)
-        test_scores = metrics(test, predictions, targets, task)
-
-        (out / 'test_metrics.json').write_text(
-            json.dumps(test_scores, indent=2)
-        )
-
-        # Classification exports probabilities; metrics use a fixed 0.5 threshold.
-        output = test[['SMILES', 'Molecule_Name']].copy()
-        output[targets] = predictions
-
-        output.to_csv(
-            out / 'test_predictions.csv',
-            index=False
-        )
-
-        print(f'Held-out test metrics: {test_scores}')
-
-    else:
-        print('Skipping held-out test evaluation.')
-
+    vp.to_csv(out / 'validation_predictions.csv', index=False)
+    if not cfg.eval_test:
+        print('eval_test=false: skipping held-out test evaluation', flush=True)
+        return
+    # Only now load and evaluate the held-out labelled test split.
+    test = pd.read_csv(data / task / 'test.csv')
+    if not len(test):
+        raise ValueError('Empty test set')
+    if set(frame.canonical_smiles) & set(test.canonical_smiles):
+        raise ValueError('Exact molecule leakage into the test split')
+    predictions = predict_frame(test)
+    test_scores = metrics(test, predictions, targets, task)
+    (out / 'test_metrics.json').write_text(json.dumps(test_scores, indent=2))
+    # Classification exports probabilities; metrics use a fixed 0.5 threshold.
+    output = test[['SMILES', 'Molecule_Name']].copy()
+    output[targets] = predictions
+    output.to_csv(out / 'test_predictions.csv', index=False)
+    print(f'Held-out test metrics: {test_scores}')
 
 if __name__ == '__main__':
     main()

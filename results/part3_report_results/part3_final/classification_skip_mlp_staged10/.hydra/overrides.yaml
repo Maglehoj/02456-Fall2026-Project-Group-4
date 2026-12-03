@@ -1,0 +1,9 @@
+- model=atom_jepa
+- task=classification
+- seed=42
+- device=cuda
+- readout=skip_mlp
+- eval_test=false
+- model.freeze_encoder=true
+- model.unfreeze_epoch=10
+- model.readout_lr=0.0003

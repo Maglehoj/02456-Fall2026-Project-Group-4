@@ -154,15 +154,26 @@ def train_torch(cfg, train, val, targets, task, data, out):
 
     train_loader = model.loader(train, targets, batch_size, shuffle=True)
     val_loader = model.loader(val, targets, batch_size)
-
-    optimizer = torch.optim.AdamW(
-        model.param_groups(),
-        weight_decay=cfg.train.weight_decay
-    )
-
+    unfreeze_epoch = int(getattr(cfg.model, 'unfreeze_epoch', 0))
+    if unfreeze_epoch < 0:
+        raise ValueError('unfreeze_epoch must be a non-negative number')
+    if unfreeze_epoch > 0 and not cfg.model.freeze_encoder:
+        raise ValueError('unfreeze_epoch requires model.freeze_encoder=true')
+    if unfreeze_epoch >= cfg.train.epochs and unfreeze_epoch > 0:
+        raise ValueError('unfreeze_epoch must be smaller than train.epochs')
+    
+    optimizer = torch.optim.AdamW(model.param_groups(), weight_decay=cfg.train.weight_decay)
     best = float('inf')
 
     for epoch in range(1, cfg.train.epochs + 1):
+        if unfreeze_epoch > 0 and epoch == unfreeze_epoch + 1:
+            model.set_encoder_frozen(False)
+            optimizer.add_param_group(model.encoder_param_group())
+            print(
+                f'Unfroze encoder before epoch {epoch}'
+                f'encoder_lr={cfg.model.encoder_lr}',
+                flush = True
+            )
         model.train()
         loss_sum, observed = 0., 0
 

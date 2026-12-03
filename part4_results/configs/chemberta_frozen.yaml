@@ -1,0 +1,19 @@
+# @package _global_
+# Frozen ChemBERTa encoder + MLP readout
+
+defaults:
+  - override /readout: mlp
+
+model:
+  name: chemberta_frozen
+  type: chemberta
+  checkpoint: 'DeepChem/ChemBERTa-77M-MTR'
+  freeze_encoder: true
+  encoder_lr: 1.0e-5
+  readout_lr: 1.0e-3
+
+train:
+  epochs: 100
+  batch_size: 64
+  weight_decay: 1.0e-2
+  grad_clip: 10.0

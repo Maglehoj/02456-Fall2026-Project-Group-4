@@ -1,0 +1,4 @@
+- task=classification
+- model=chemberta_frozen
+- device=cuda
+- seed=3
